@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Weather App</title>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #74ebd5, #acb6e5);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .container {
+      background: white;
+      padding: 25px;
+      border-radius: 12px;
+      width: 320px;
+      text-align: center;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    }
+
+    h1 {
+      margin-bottom: 20px;
+    }
+
+    input {
+      width: 100%;
+      padding: 10px;
+      margin-bottom: 10px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+    }
+
+    button {
+      width: 100%;
+      padding: 10px;
+      background: #4a6cf7;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 16px;
+    }
+
+    button:hover {
+      background: #3b5bdb;
+    }
+
+    .weather {
+      margin-top: 15px;
+    }
+
+    .error {
+      color: red;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <h1>🌦 Weather App</h1>
+
+    <form id="location-form">
+      <input type="text" id="location" placeholder="Enter city name" required />
+      <button type="submit">Get Weather</button>
+    </form>
+
+    <div id="weather-info" class="weather"></div>
+  </div>
+
+  <script>
+    const weatherInfoDiv = document.getElementById('weather-info');
+
+    document.getElementById('location-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const location = document.getElementById('location').value;
+
+      weatherInfoDiv.innerHTML = "<p>Loading...</p>";
+
+      try {
+        const response = await fetch(`/weather?location=${encodeURIComponent(location)}`);
+        const data = await response.json();
+
+        if (!data.error) {
+          weatherInfoDiv.innerHTML = `
+            <p><strong>City:</strong> ${data.city}</p>
+            <p><strong>Temperature:</strong> ${data.temperature}</p>
+            <p><strong>Condition:</strong> ${data.description}</p>
+          `;
+        } else {
+          weatherInfoDiv.innerHTML = `<p class="error">${data.error}</p>`;
+        }
+      } catch {
+        weatherInfoDiv.innerHTML = `<p class="error">Server error</p>`;
+      }
+    });
+  </script>
+
+</body>
+</html>
